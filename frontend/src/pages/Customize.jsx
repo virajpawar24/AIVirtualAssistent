@@ -1,4 +1,4 @@
-import React, { useContext, useRef, useState } from 'react'
+import React, { useContext, useRef } from 'react'
 import Card from '../components/Card'
 import image1 from "../assets/image1.png"
 import image2 from "../assets/image2.jpg"
@@ -12,14 +12,19 @@ import { userDataContext } from '../context/UserContext'
 import { useNavigate } from 'react-router-dom'
 import { MdKeyboardBackspace } from "react-icons/md";
 function Customize() {
-  const {serverUrl,userData,setUserData,backendImage,setBackendImage,frontendImage,setFrontendImage,selectedImage,setSelectedImage}=useContext(userDataContext)
+  const {setBackendImage,frontendImage,setFrontendImage,selectedImage,setSelectedImage}=useContext(userDataContext)
   const navigate=useNavigate()
      const inputImage=useRef()
 
      const handleImage=(e)=>{
 const file=e.target.files[0]
+if(!file) return
 setBackendImage(file)
-setFrontendImage(URL.createObjectURL(file))
+const previewUrl=URL.createObjectURL(file)
+setFrontendImage((previousUrl)=>{
+  if(previousUrl) URL.revokeObjectURL(previousUrl)
+  return previewUrl
+})
      }
   return (
     <div className='w-full h-[100vh] bg-gradient-to-t from-[black] to-[#030353] flex justify-center items-center flex-col p-[20px] '>

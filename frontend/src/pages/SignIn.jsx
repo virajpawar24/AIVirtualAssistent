@@ -7,7 +7,7 @@ import { userDataContext } from '../context/UserContext';
 import axios from "axios"
 function SignIn() {
   const [showPassword,setShowPassword]=useState(false)
-  const {serverUrl,userData,setUserData}=useContext(userDataContext)
+  const {serverUrl,setUserData}=useContext(userDataContext)
   const navigate=useNavigate()
   const [email,setEmail]=useState("")
   const [loading,setLoading]=useState(false)
@@ -25,10 +25,9 @@ try {
   setLoading(false)
    navigate("/")
 } catch (error) {
-  console.log(error)
   setUserData(null)
   setLoading(false)
-  setErr(error.response.data.message)
+  setErr(error.response?.data?.message || "Unable to sign in")
 }
     }
   return (

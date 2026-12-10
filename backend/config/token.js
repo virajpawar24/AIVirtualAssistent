@@ -1,11 +1,19 @@
 import jwt from "jsonwebtoken"
-const genToken=async (userId)=>{
-    try {
-        const token = await jwt.sign({userId},process.env.JWT_SECRET,{expiresIn:"10d"})
-        return token
-    } catch (error) {
-        console.log(error)
-    }
-}
+import crypto from "crypto"
 
-export default genToken
+export const genAccessToken=(userId)=>jwt.sign(
+    {userId:String(userId),type:"access"},
+    process.env.JWT_SECRET,
+    {expiresIn:process.env.ACCESS_TOKEN_TTL || "15m"}
+)
+
+export const genRefreshToken=(userId)=>jwt.sign(
+    {userId:String(userId),type:"refresh",nonce:crypto.randomBytes(24).toString("hex")},
+    process.env.JWT_REFRESH_SECRET || process.env.JWT_SECRET,
+    {expiresIn:process.env.REFRESH_TOKEN_TTL || "7d"}
+)
+
+export const hashRefreshToken=(token)=>crypto
+    .createHash("sha256")
+    .update(token)
+    .digest("hex")
